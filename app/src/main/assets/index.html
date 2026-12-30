@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BioCultivo</title>
+<style>
+@font-face{font-family:Michroma;font-weight:400;font-style:normal;font-display:swap;src:url(fonts/michroma-400.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:400;font-style:normal;font-display:swap;src:url(fonts/nunito-400.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:600;font-style:normal;font-display:swap;src:url(fonts/nunito-600.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:800;font-style:normal;font-display:swap;src:url(fonts/nunito-800.woff2) format("woff2")}
+
+:root{--bg:#F3F8F4;--surf:#fff;--ink:#12251D;--mute:#53695D;--line:#D3E3D8;--g1:#14532D;--g2:#2F7D4F;--g3:#DDEEE2;--on:#fff;--warn:#7A4E00;--warnbg:#FFF3D6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1A14;--surf:#16261E;--ink:#E4F1E8;--mute:#9DB5A6;--line:#27402F;--g1:#7BD39A;--g2:#4FAE74;--g3:#1E3A2A;--on:#0E1A14;--warn:#F2C879;--warnbg:#3A2E10;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1A14;--surf:#16261E;--ink:#E4F1E8;--mute:#9DB5A6;--line:#27402F;--g1:#7BD39A;--g2:#4FAE74;--g3:#1E3A2A;--on:#0E1A14;--warn:#F2C879;--warnbg:#3A2E10;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--g1);color:var(--on);padding:18px 16px 0}
+.w{max-width:760px;margin:0 auto}
+h1{margin:0;font-weight:800;font-size:30px;letter-spacing:.06em}
+header p{margin:2px 0 14px;opacity:.85;font-size:14px}
+nav{display:flex;gap:4px}
+nav button{flex:1;background:none;border:0;border-bottom:3px solid transparent;color:var(--on);opacity:.7;font:600 15px Manrope,system-ui,sans-serif;padding:10px 4px;cursor:pointer}
+nav button[aria-selected=true]{opacity:1;border-color:var(--on)}
+main{padding:16px}
+section{display:none}section.on{display:block}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+h2{font-size:18px;margin:0 0 12px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--g2);outline-offset:2px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.row{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;align-items:end;margin-bottom:10px}
+@media(max-width:520px){.row{grid-template-columns:1fr 1fr}.row div:first-child{grid-column:1/-1}}
+.btn{background:var(--g1);color:var(--on);border:0;border-radius:8px;padding:10px 14px;font:600 15px Manrope,system-ui,sans-serif;cursor:pointer}
+.btn.s{background:var(--g3);color:var(--ink)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-size:13px}
+td:last-child,th:last-child{text-align:right}
+.note{background:var(--warnbg);color:var(--warn);border-radius:8px;padding:10px 12px;font-size:14px;margin-top:12px}
+.big{font-size:28px;font-weight:800;color:var(--g1)}
+ol{padding-left:20px;margin:8px 0 0}li{margin-bottom:6px}
+.empty{color:var(--mute);text-align:center;padding:16px}
+.li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.li small{color:var(--mute)}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 24px}
+/* v2: nuevo estilo */
+:root{--bg:#EDF3E8;--surf:#FBFDF9;--ink:#15241A;--mute:#587060;--line:#D3E0CC;--g1:#0F4A2A;--g2:#2E8B57;--g3:#DDEBD3;--on:#fff;--acc:#C6E36B}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1710;--surf:#13241A;--ink:#E6F2E3;--mute:#9BB5A2;--line:#244131;--g1:#8FD9A8;--g2:#5BBE82;--g3:#1B3727;--on:#0B1710}}
+:root[data-theme="dark"]{--bg:#0B1710;--surf:#13241A;--ink:#E6F2E3;--mute:#9BB5A2;--line:#244131;--g1:#8FD9A8;--g2:#5BBE82;--g3:#1B3727;--on:#0B1710}
+header{padding-bottom:14px;border-radius:0 0 22px 22px}
+h1{font-size:28px;letter-spacing:.14em}
+nav{background:rgba(0,0,0,.2);border-radius:999px;padding:4px;gap:2px}
+nav button{border:0;border-radius:999px;padding:9px 4px;font-size:14px}
+nav button[aria-selected=true]{background:var(--surf);color:var(--g1)}
+.card{border:0;border-radius:20px;box-shadow:0 1px 2px rgba(15,74,42,.07),0 8px 22px rgba(15,74,42,.06)}
+h2{font-size:17px}
+h2::before{content:"";display:inline-block;width:6px;height:16px;border-radius:3px;background:var(--g2);margin-right:8px;vertical-align:-2px}
+input,select,textarea{background:var(--surf);border-radius:12px;padding:10px 12px}
+.btn{border-radius:999px;padding:10px 18px}
+.note{border-left:4px solid var(--acc);border-radius:10px}
+.big{display:inline-block;background:var(--acc);color:#15241A;padding:4px 18px;border-radius:14px}
+.tw::before{content:"Toca un renglón para marcarlo como listo";display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
+table{border-collapse:separate;border-spacing:0 6px}
+th{border:0;padding:0 12px 2px;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+td{border:0;background:var(--bg);padding:12px;vertical-align:middle}
+tr td:first-child{border-radius:12px 0 0 12px;cursor:pointer}
+tr td:last-child{border-radius:0 12px 12px 0;font-weight:800;color:var(--g1);font-variant-numeric:tabular-nums;cursor:pointer}
+td:first-child::before{content:"\25CB";color:var(--g2);margin-right:8px}
+tr.ok td{opacity:.45}
+tr.ok td:first-child{text-decoration:line-through}
+tr.ok td:first-child::before{content:"\25CF"}
+.li{border-bottom:0;background:var(--bg);border-radius:14px;padding:12px;margin-bottom:8px}
+/* v3: más amigable y vistosa */
+body,.btn,nav button,input,select,textarea{font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{background-image:radial-gradient(circle at 100% 0,rgba(46,139,87,.12),transparent 40%),radial-gradient(circle at 0 100%,rgba(198,227,107,.2),transparent 35%);background-attachment:fixed}
+header{text-align:center;color:#fff;padding:26px 16px 16px;border-radius:0 0 32px 32px;background:radial-gradient(circle at 12% 25%,rgba(198,227,107,.38),transparent 38%),radial-gradient(circle at 92% 8%,rgba(255,255,255,.2),transparent 34%),linear-gradient(160deg,#0F4A2A,#23844B)}
+h1{font-family:Fraunces,Georgia,"Times New Roman",serif;font-weight:800;font-size:56px;letter-spacing:.04em;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.2)}
+h1 em,header p em{font-style:italic;color:var(--acc)}
+header p{text-align:center;font-size:16px;margin:10px 0 18px;opacity:1}
+header p em{font-weight:800}
+nav{background:rgba(0,0,0,.22)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:13px;font-weight:800;padding:7px 2px;color:#fff}
+nav button span{font-size:19px;line-height:1.2}
+nav button[aria-selected=true]{color:#0F4A2A}
+.card{border-radius:24px;border-top:5px solid #2E8B57}
+#s .card{border-top-color:#17A398}#h .card{border-top-color:#8CC63F}#b .card{border-top-color:#34B27B}
+h2{font-size:18px}
+h2::before{content:"🌱";width:auto;height:auto;background:none;margin-right:8px;vertical-align:0}
+#m h2::before{content:"🧪"}#s h2::before{content:"🧂"}#h h2::before{content:"🌿"}#b h2::before{content:"📒"}
+.btn{background:linear-gradient(135deg,#23844B,#0F5C30);color:#fff;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.2);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn.s{background:var(--g3);color:var(--ink);box-shadow:none}
+input:focus,select:focus,textarea:focus{border-color:var(--g2);box-shadow:0 0 0 4px rgba(46,139,87,.2);outline:none}
+td{background:var(--g3)}
+tr td:last-child{background:var(--acc);color:#15241A}
+.big{font-size:32px}
+.li{background:var(--g3)}
+/* v4: lab y tesis */
+header{position:relative}
+.labb{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:999px;padding:6px 12px;font:800 12px Nunito,system-ui,sans-serif;cursor:pointer}
+.labb[aria-pressed=true]{background:var(--acc);color:#15241A}
+nav{overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav button{flex:1 0 auto;padding-left:14px;padding-right:14px}
+.sm{font-size:14px;color:var(--mute);margin:12px 0 4px}
+.bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips span{background:var(--g3);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
+.br{display:grid;grid-template-columns:96px 1fr 46px;gap:8px;align-items:center;font-size:13px;margin-top:6px}
+.br div{background:var(--g3);border-radius:99px;height:12px;overflow:hidden}.br i{display:block;height:100%;border-radius:99px}.br b{text-align:right}
+.gk{padding:10px 0;border-bottom:1px solid var(--line)}
+#lbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.lb{display:flex;gap:8px;align-items:center;border:1px dashed var(--line);border-radius:10px;padding:6px;break-inside:avoid}.lb svg{width:58px;height:58px;flex:none;background:#fff;padding:2px;border-radius:4px}
+#tm{font-size:60px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;color:var(--g1)}
+body.lab{font-size:20px}body.lab td{padding:16px 12px;font-size:21px}body.lab .btn,body.lab input,body.lab select{font-size:19px;padding:13px 16px}body.lab footer{display:none}
+@media print{header,nav,footer,.noprint,.card:not(.pr){display:none!important}body{background:#fff;color:#000}.card{box-shadow:none}}
+/* v5 */
+#t h2::before{content:'🎓'}#l h2::before{content:'🔬'}#p h2::before{content:'📚'}#k h2::before{content:'💰'}
+#p .card{border-top-color:#8CC63F}#k .card{border-top-color:#E0A82E}
+a{color:var(--g2);font-weight:700}
+#labv{position:fixed;inset:0;z-index:99;background:#0B1710;color:#F2F8F1;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#labv[hidden]{display:none}
+.lv-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;font-weight:800}
+.lvb{background:#1F3D2B;color:#F2F8F1;border:0;border-radius:999px;padding:8px 14px;font:800 14px Nunito,system-ui,sans-serif;margin-left:6px}
+.lv-hint{display:none;background:#C6E36B;color:#15241A;padding:4px 10px;border-radius:99px;font-size:13px}
+.lv-main{flex:1;display:flex;min-height:0}
+.zd .lv-main{flex-direction:row-reverse}
+.lv-info{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 14px;gap:6px}
+.lv-btns{width:38%;display:flex;flex-direction:column;gap:10px;padding:6px 14px 14px}
+.lvn{flex:3;background:#C6E36B;color:#15241A;border:0;border-radius:26px;font:800 clamp(24px,5.5vw,40px) Nunito,system-ui,sans-serif}
+.lvp{flex:1;background:#1F3D2B;color:#F2F8F1;border:0;border-radius:18px;font:800 clamp(16px,3.4vw,22px) Nunito,system-ui,sans-serif}
+.lvn:active,.lvp:active{transform:scale(.97)}
+.lv-c{opacity:.7;font-size:18px}
+.lv-n{font-size:clamp(26px,6.5vw,52px);font-weight:800;line-height:1.1}
+.lv-a{font-size:clamp(44px,12vw,96px);font-weight:800;color:#C6E36B;font-variant-numeric:tabular-nums;line-height:1.05}
+.lv-s{font-size:clamp(16px,3.5vw,24px);opacity:.85}
+@media (orientation:portrait){.lv-hint{display:block}.lv-main{flex-direction:column!important}.lv-btns{width:auto;flex-direction:row}}
+/* v6: BioCultivo */
+:root{--bg:#EAF6F1;--surf:#FBFEFC;--ink:#10282A;--mute:#52706F;--line:#CFE5DD;--g1:#0E4F55;--g2:#1E9A74;--g3:#DDF1E8;--acc:#F6B93B}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#07191B;--surf:#0F2B2E;--ink:#E4F3EE;--mute:#9CC0B7;--line:#1E4448;--g1:#7FE0C0;--g2:#3CC49A;--g3:#153A3D;--on:#06201F}}
+:root[data-theme="dark"]{--bg:#07191B;--surf:#0F2B2E;--ink:#E4F3EE;--mute:#9CC0B7;--line:#1E4448;--g1:#7FE0C0;--g2:#3CC49A;--g3:#153A3D;--on:#06201F}
+body{background-image:radial-gradient(circle at 100% 0,rgba(30,154,116,.12),transparent 40%),radial-gradient(circle at 0 100%,rgba(246,185,59,.16),transparent 35%)}
+header{padding:18px 16px 12px;background:radial-gradient(circle at 12% 25%,rgba(246,185,59,.30),transparent 38%),radial-gradient(circle at 92% 8%,rgba(255,255,255,.18),transparent 34%),linear-gradient(155deg,#0E4F55,#178A74 60%,#2FA36B)}
+h1{display:flex;align-items:center;justify-content:center;gap:10px;font-size:38px;letter-spacing:.01em}
+.mark{width:42px;height:42px;flex:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.18))}
+header p{margin:6px 0 14px;font-size:15px}
+nav button[aria-selected=true]{color:var(--g1)}
+.btn{background:linear-gradient(135deg,#1E9A74,#0E5F63)}
+.btn.s{background:var(--g3);color:var(--ink)}
+.card{border-top-color:#1E9A74}
+#s .card{border-top-color:#1AA7C4}#h .card{border-top-color:#7CBF3F}#b .card{border-top-color:#F6B93B}#t .card{border-top-color:#8E7CF3}#l .card{border-top-color:#2C7DA0}#p .card{border-top-color:#7CBF3F}#k .card{border-top-color:#F6B93B}
+#labv{background:#07191B}.lvb,.lvp{background:#154246}.lvn{background:#F6B93B}.lv-a{color:#F6B93B}.lv-hint{background:#F6B93B}
+.stg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stg>div{background:var(--g3);border-radius:16px;padding:12px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.stg small{color:var(--mute);font-size:12.5px;line-height:1.3}
+.ic{width:56px;height:56px}
+footer{padding-bottom:28px}
+.by{display:inline-block;margin-top:8px;font-size:12px;opacity:.8;letter-spacing:.03em}
+.lv-a.tx{font-size:clamp(22px,5vw,40px);line-height:1.2}
+/* v7: tipografía */
+h1{font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:800;font-size:36px;letter-spacing:-.02em;text-shadow:none;margin:0 0 14px}
+h1 em{font-style:normal;font-weight:500;color:var(--acc)}
+.mark{width:38px;height:38px}
+/* v8: logo de Vitrotecn y tipografía */
+h1{font-family:Michroma,Eurostile,'Arial Black',system-ui,sans-serif;font-weight:400;font-size:25px;letter-spacing:.06em;text-transform:uppercase;gap:12px;margin:0 0 14px}
+h1 span{display:inline-block}
+h1 span::first-letter{font-size:1.22em}
+h1 em{font-style:normal;font-weight:400;color:var(--acc)}
+img.mark{width:auto;height:52px;filter:none}
+.by{display:block;margin-top:14px;font-size:12px;opacity:.85}
+.vt{display:block;margin:6px auto 0;width:140px;height:auto;background:#fff;border-radius:16px;padding:8px}
+.by strong{font-family:Michroma,Eurostile,'Arial Black',system-ui,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+/* v9: mi protocolo */
+#q h2::before{content:'📝'}#q .card{border-top-color:#E07A5F}
+.qr{display:grid;grid-template-columns:1fr 90px auto;gap:8px;align-items:center;margin-bottom:8px}
+#labv.eq .lvn,#labv.eq .lvp{flex:1;background:#154246;color:#F2F8F1;font-size:clamp(18px,4vw,28px)}
+</style></head>
+<body>
+<svg width='0' height='0' style='position:absolute' aria-hidden='true'><defs>
+<symbol id='i0' viewBox='0 0 48 48'><path d='M15 32h18l-2.6 11H17.6z' fill='#C9803A'/><path d='M24 32V18' stroke='var(--g1)' stroke-width='2' stroke-linecap='round'/><ellipse cx='17' cy='24' rx='3.2' ry='7' transform='rotate(-35 17 24)' fill='var(--g2)'/><ellipse cx='31' cy='22' rx='3.2' ry='7' transform='rotate(35 31 22)' fill='#7CBF3F'/><ellipse cx='24' cy='14' rx='3.2' ry='7' fill='var(--g2)'/></symbol>
+<symbol id='i1' viewBox='0 0 48 48'><path d='M18 5h12v4h-2v10l9.5 18.5A4 4 0 0 1 34 43H14a4 4 0 0 1-3.5-5.5L20 19V9h-2z' fill='rgba(255,255,255,.65)' stroke='var(--g1)' stroke-width='2' stroke-linejoin='round'/><path d='M12.9 33h22.2l2.4 4.7A2.6 2.6 0 0 1 35.2 41H12.8a2.6 2.6 0 0 1-2.3-3.3z' fill='#F6B93B'/><path d='M24 33V24' stroke='var(--g1)' stroke-width='2' stroke-linecap='round'/><path d='M24 26c-5 0-6-4-6-6 5 0 6 3 6 6z' fill='var(--g2)'/><path d='M24 24c4-.5 6-3.5 6-6-4.5.5-6 3-6 6z' fill='#7CBF3F'/></symbol>
+<symbol id='i2' viewBox='0 0 48 48'><path d='M18 5h12v4h-2v10l9.5 18.5A4 4 0 0 1 34 43H14a4 4 0 0 1-3.5-5.5L20 19V9h-2z' fill='rgba(255,255,255,.65)' stroke='var(--g1)' stroke-width='2' stroke-linejoin='round'/><path d='M12.9 33h22.2l2.4 4.7A2.6 2.6 0 0 1 35.2 41H12.8a2.6 2.6 0 0 1-2.3-3.3z' fill='#F6B93B'/><path d='M18 33v-5M24 33v-8M30 33v-6' stroke='var(--g1)' stroke-width='2' stroke-linecap='round'/><ellipse cx='18' cy='26' rx='2.2' ry='3.6' fill='var(--g2)'/><ellipse cx='24' cy='22' rx='2.4' ry='4' fill='#7CBF3F'/><ellipse cx='30' cy='25' rx='2.2' ry='3.6' fill='var(--g2)'/></symbol>
+<symbol id='i3' viewBox='0 0 48 48'><path d='M18 5h12v4h-2v10l9.5 18.5A4 4 0 0 1 34 43H14a4 4 0 0 1-3.5-5.5L20 19V9h-2z' fill='rgba(255,255,255,.65)' stroke='var(--g1)' stroke-width='2' stroke-linejoin='round'/><path d='M12.9 33h22.2l2.4 4.7A2.6 2.6 0 0 1 35.2 41H12.8a2.6 2.6 0 0 1-2.3-3.3z' fill='#F6B93B'/><path d='M24 33V22' stroke='var(--g1)' stroke-width='2' stroke-linecap='round'/><path d='M24 25c-5 0-6-4-6-6 5 0 6 3 6 6z' fill='var(--g2)'/><path d='M24 23c4-.5 6-3.5 6-6-4.5.5-6 3-6 6z' fill='#7CBF3F'/><path d='M24 33v5M24 35l-3.5 3M24 35l3.5 3' stroke='#7A4B00' stroke-width='1.5' stroke-linecap='round' fill='none'/></symbol>
+<symbol id='i4' viewBox='0 0 48 48'><path d='M8 37a16 16 0 0 1 32 0' fill='rgba(255,255,255,.4)' stroke='var(--g1)' stroke-width='1.6' stroke-dasharray='3 3'/><path d='M16 37h16l-2.2 7H18.2z' fill='#C9803A'/><path d='M24 37V28' stroke='var(--g1)' stroke-width='2' stroke-linecap='round'/><path d='M24 31c-5 0-6-4-6-6 5 0 6 3 6 6z' fill='var(--g2)'/><path d='M24 29c4-.5 6-3.5 6-6-4.5.5-6 3-6 6z' fill='#7CBF3F'/></symbol>
+</defs></svg>
+<header><button class='labb' id='labb' type='button' aria-pressed='false'>👓 Modo lab</button><div class="w"><h1><img class='mark' src='data:image/png;base64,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' alt=''><span>Bio<em>Cultivo</em></span></h1>
+<nav role="tablist"><button role="tab" data-t="m" aria-selected="true"><span>🧪</span>Medios</button><button role="tab" data-t="s" aria-selected="false"><span>🧂</span>Sales</button><button role="tab" data-t="h" aria-selected="false"><span>🌿</span>Hormonas</button><button role="tab" data-t="b" aria-selected="false"><span>📒</span>Bitácora</button><button role='tab' data-t='t' aria-selected='false'><span>🎓</span>Tesis</button><button role='tab' data-t='l' aria-selected='false'><span>🔬</span>Lab</button><button role='tab' data-t='p' aria-selected='false'><span>📚</span>Protocolos</button><button role='tab' data-t='q' aria-selected='false'><span>📝</span>Mi protocolo</button><button role='tab' data-t='k' aria-selected='false'><span>💰</span>Costos</button></nav></div></header>
+<main class="w">
+
+<section id="m" class="on">
+<div class="card"><h2>Preparar medio de cultivo</h2>
+<div class="g">
+<div><label for="med">Medio base</label><select id="med"><option value="MS">MS (Murashige y Skoog)</option><option value="WPM">WPM (Lloyd y McCown)</option></select></div>
+<div><label for="vol">Volumen (mL)</label><input id="vol" type="number" min="0" step="any" value="1000" inputmode="decimal"></div>
+<div><label for="suc">Sacarosa (g/L)</label><input id="suc" type="number" min="0" step="any" value="30" inputmode="decimal"></div>
+<div><label for="agar">Agar (g/L)</label><input id="agar" type="number" min="0" step="any" value="7" inputmode="decimal"></div><div><label for='car'>Carbón activado (g/L)</label><input id='car' type='number' min='0' step='any' value='0' inputmode='decimal'></div><div><label for='asc'>Ácido ascórbico (mg/L)</label><input id='asc' type='number' min='0' step='any' value='0' inputmode='decimal'></div>
+</div></div>
+<div class="card"><h2>Reguladores de crecimiento</h2>
+<div id="rows"></div>
+<button class="btn s" id="add" type="button">Agregar regulador</button></div>
+<div class="card"><h2>Receta</h2><div class="tw" id="res"></div></div>
+</section>
+
+<section id="s">
+<div class="card"><h2>Stocks concentrados de sales</h2>
+<div class="g">
+<div style="grid-column:1/-1"><label for="sm">Medio base</label><select id="sm"><option value="MS">MS (Murashige y Skoog)</option><option value="WPM">WPM (Lloyd y McCown)</option></select></div>
+<div><label for="st">Tomar (mL del stock)</label><input id="st" type="number" min="0" step="any" value="1" inputmode="decimal"></div>
+<div><label for="sd">Por cada (mL de medio)</label><input id="sd" type="number" min="0" step="any" value="100" inputmode="decimal"></div>
+<div><label for="sv">Volumen de cada stock (mL)</label><input id="sv" type="number" min="0" step="any" value="100" inputmode="decimal"></div>
+<div><label for="sp">Medio a preparar (mL)</label><input id="sp" type="number" min="0" step="any" value="1000" inputmode="decimal"></div>
+</div>
+<div class="note">Las sales se agrupan en varios stocks y no en uno solo: el calcio va aparte de fosfatos y sulfatos para que no precipite, y el hierro (con EDTA) se protege de la luz.</div></div>
+<div id="sg"></div>
+</section>
+
+<section id="h">
+<div class='card'><h2>Equilibrio hormonal</h2>
+<svg viewBox='0 0 320 130' role='img' aria-label='Efecto de la proporción auxina y citocinina' style='width:100%;height:auto'>
+<defs><linearGradient id='gb' x1='0' x2='1'><stop offset='0' stop-color='#1AA7C4'/><stop offset='.5' stop-color='#F6B93B'/><stop offset='1' stop-color='#4CB963'/></linearGradient></defs>
+<g stroke='var(--g1)' stroke-width='2' stroke-linecap='round' fill='none'><path d='M50 14v26M50 26l-9 11M50 26l9 11M50 40l-5 9M50 40l5 9'/></g>
+<g fill='#F6B93B' stroke='var(--g1)' stroke-width='1.5'><circle cx='160' cy='26' r='9'/><circle cx='149' cy='36' r='7'/><circle cx='171' cy='36' r='7'/><circle cx='160' cy='41' r='6'/></g>
+<path d='M270 48V20' stroke='var(--g1)' stroke-width='2' stroke-linecap='round'/><path d='M270 34c-9 0-11-7-11-11 9 0 11 6 11 11z' fill='#4CB963'/><path d='M270 28c8-1 11-6 11-10-8 1-11 5-11 10z' fill='#7CBF3F'/>
+<rect x='10' y='56' width='300' height='14' rx='7' fill='url(#gb)'/>
+<g text-anchor='middle' font-family='Nunito,system-ui,sans-serif'>
+<text x='50' y='90' font-size='12' font-weight='800' fill='var(--ink)'>Más auxina</text><text x='50' y='104' font-size='9.5' fill='var(--mute)'>AIA, AIB, ANA, 2,4-D</text><text x='50' y='119' font-size='11' font-weight='800' fill='var(--g2)'>Raíces</text>
+<text x='160' y='90' font-size='12' font-weight='800' fill='var(--ink)'>Equilibrio</text><text x='160' y='104' font-size='9.5' fill='var(--mute)'>auxina y citocinina</text><text x='160' y='119' font-size='11' font-weight='800' fill='var(--g2)'>Callo</text>
+<text x='270' y='90' font-size='12' font-weight='800' fill='var(--ink)'>Más citocinina</text><text x='270' y='104' font-size='9.5' fill='var(--mute)'>BAP, cinetina, TDZ</text><text x='270' y='119' font-size='11' font-weight='800' fill='var(--g2)'>Brotes</text></g></svg>
+<p class='sm'>Una proporción alta de auxina favorece las raíces, una alta de citocinina favorece los brotes y una intermedia suele formar callo.</p></div>
+<div class="card"><h2>Preparar solución stock</h2>
+<div class="g">
+<div style="grid-column:1/-1"><label for="hk">Regulador</label><select id="hk"></select></div>
+<div><label for="hp">Pesar (mg)</label><input id="hp" type="number" min="0" step="any" value="10" inputmode="decimal"></div>
+<div><label for="hv">Aforar a (mL)</label><input id="hv" type="number" min="0" step="any" value="10" inputmode="decimal"></div>
+<div><label for="hm">En el medio (mg/L)</label><input id="hm" type="number" min="0" step="any" value="1" inputmode="decimal"></div>
+<div><label for="hd">Medio a preparar (mL)</label><input id="hd" type="number" min="0" step="any" value="100" inputmode="decimal"></div>
+</div></div>
+<div class="card" id="hout"></div>
+</section>
+
+<section id="b">
+<div class="card"><h2>Nuevo registro</h2>
+<div class="g">
+<div><label for="be">Experimento</label><input id="be" type="text" placeholder="Ej. Brotación de agave"></div>
+<div><label for="bf">Fecha</label><input id="bf" type="date"></div>
+<div style="grid-column:1/-1"><label for="bt">Tratamiento</label><input id="bt" type="text" placeholder="Ej. MS + 1 mg/L BAP"></div>
+<div><label for="bn">Explantes</label><input id="bn" type="number" min="0" inputmode="numeric" value="10"></div>
+<div><label for="bc">Contaminados</label><input id="bc" type="number" min="0" inputmode="numeric" value="0"></div>
+<div><label for='br'>Con respuesta</label><input id='br' type='number' min='0' inputmode='numeric' value='0'></div><div style='grid-column:1/-1'><label for='bp'>Foto (opcional)</label><input id='bp' type='file' accept='image/*'></div><div style="grid-column:1/-1"><label for="bo">Observaciones</label><textarea id="bo" rows="2"></textarea></div>
+</div>
+<p style="margin:12px 0 0"><button class="btn" id="bs" type="button">Guardar registro</button> <span id='bmsg' style='font-size:14px;color:var(--mute)'></span></p></div>
+<div class="card"><h2>Registros</h2><div id="bl"></div></div>
+</section>
+<section id='t'>
+<div class='card'><h2>Diseño de tratamientos</h2>
+<div class='g'><div><label for='da'>Regulador A</label><select id='da'></select></div><div><label for='dla'>Niveles de A (mg/L)</label><input id='dla' type='text' value='0, 0.5, 1, 2'></div><div><label for='db'>Regulador B</label><select id='db'></select></div><div><label for='dlb'>Niveles de B (mg/L)</label><input id='dlb' type='text' value='0, 0.5'></div><div><label for='drp'>Frascos por tratamiento</label><input id='drp' type='number' min='1' value='5' inputmode='numeric'></div></div>
+<p class='sm'>Incluye el 0 en los niveles para tener un testigo (sin reguladores).</p>
+<div class='bt'><button class='btn' id='dgo' type='button'>Generar y aleatorizar</button></div><div id='dout'></div><datalist id='dl'></datalist></div>
+<div class='card' id='cg'><h2>Gráficas</h2><div id='gout'></div></div>
+<div class='card' id='cr'><h2>Reporte</h2><div id='rout' style='overflow-x:auto'></div><div class='bt noprint'><button class='btn s' id='rcsv' type='button'>Copiar datos (Excel)</button><button class='btn s' id='rprn' type='button'>Imprimir / PDF</button></div><p class='sm noprint' id='rmsg'></p><textarea id='rta' rows='5' hidden></textarea></div>
+<div class='card' id='cl'><h2>Etiquetas</h2><div class='g noprint'><div><label for='lm'>Medio</label><input id='lm' type='text' value='MS'></div><div><label for='lf'>Fecha</label><input id='lf' type='date'></div></div><div class='bt noprint'><button class='btn' id='lblb' type='button'>Generar etiquetas</button><button class='btn s' id='lblp' type='button'>Imprimir</button></div><div id='lbl' style='margin-top:12px'></div></div>
+</section>
+<section id='l'>
+<div class='card'><h2>Conversor de unidades</h2><div class='g'><div><label for='cv'>Valor</label><input id='cv' type='number' step='any' value='1' inputmode='decimal'></div><div><label for='cu'>Unidad</label><select id='cu'><option>mg/L</option><option>ppm</option><option>µM</option><option>mg/mL</option><option>%</option></select></div><div style='grid-column:1/-1'><label for='ck'>Compuesto (para µM)</label><select id='ck'></select></div><div><label for='cm'>Peso molecular (g/mol)</label><input id='cm' type='number' step='any' inputmode='decimal'></div></div><div id='cout'></div></div>
+<div class='card'><h2>Temporizador de autoclave</h2><div id='tm'>20:00</div><div class='bt'><button class='btn s' data-m='15' type='button'>15 min</button><button class='btn s' data-m='20' type='button'>20 min</button><button class='btn s' data-m='30' type='button'>30 min</button><input id='tmin' type='number' min='1' value='20' style='width:90px' aria-label='Minutos'></div><div class='bt'><button class='btn' id='tgo' type='button'>Iniciar</button><button class='btn s' id='tpa' type='button'>Pausar</button><button class='btn s' id='trs' type='button'>Reiniciar</button></div><p class='sm'>Valores habituales: 121 °C y 15 psi. Empieza a contar cuando la olla alcance la presión. Con el Modo lab la pantalla se mantiene encendida.</p></div>
+</section>
+<section id='p'>
+<div class='card'><h2>Etapas de la micropropagación</h2><div class='stg'><div><svg class='ic'><use href='#i0'/></svg><b>0 · Planta madre</b><small>Elige una planta sana y libre de enfermedades.</small></div><div><svg class='ic'><use href='#i1'/></svg><b>I · Establecimiento</b><small>Desinfecta el explante y siémbralo en medio aséptico.</small></div><div><svg class='ic'><use href='#i2'/></svg><b>II · Multiplicación</b><small>Subcultivos con citocininas para formar muchos brotes.</small></div><div><svg class='ic'><use href='#i3'/></svg><b>III · Enraizamiento</b><small>Medio con auxinas, o sin reguladores, para formar raíces.</small></div><div><svg class='ic'><use href='#i4'/></svg><b>IV · Aclimatación</b><small>Pasa las plantas a sustrato, con humedad alta, y endurécelas poco a poco.</small></div></div></div>
+<div class='card'><h2>Protocolos por especie</h2>
+<p class='sm'>Resúmenes de trabajos publicados, con reguladores en mg/L. Los resultados cambian con el cultivar y las condiciones de cada laboratorio: confirma con la fuente y con tu asesor.</p>
+<label for='ps'>Buscar especie</label><input id='ps' type='text' placeholder='Ej. agave, banano, vainilla'></div>
+<div id='pout'></div>
+<div class='card'><h2>Fuentes de los medios base</h2>
+<p class='sm'>MS: Murashige T., Skoog F. (1962). Physiologia Plantarum 15:473–497.</p>
+<p class='sm'>B5: Gamborg O.L., Miller R.A., Ojima K. (1968). Experimental Cell Research 50:151–158.</p>
+<p class='sm'>N6: Chu C.C. (1978). Proceedings of the Symposium on Plant Tissue Culture, Science Press, Pekín, pp. 43–50.</p>
+<p class='sm'>DKW: Driver J.A., Kuniyuki A.H. (1984). HortScience 19:507–509.</p>
+<p class='sm'>WPM: Lloyd G., McCown B. (1980). Proceedings of the International Plant Propagators’ Society 30:421–427.</p>
+<p class='sm'>Knudson C: Knudson L. (1946). American Orchid Society Bulletin, pp. 214–217.</p></div>
+</section>
+<section id='k'>
+<div class='card'><h2>Tus precios</h2>
+<p class='sm'>La sacarosa, el agar y los reguladores se toman de la receta de la pestaña Medios. Escribe tus precios; se guardan en este dispositivo.</p>
+<div class='g'>
+<div><label for='kb'>Sales y vitaminas: precio de la bolsa ($)</label><input id='kb' type='number' min='0' step='any' value='0' inputmode='decimal'></div>
+<div><label for='kr'>La bolsa rinde (L de medio)</label><input id='kr' type='number' min='0' step='any' value='1' inputmode='decimal'></div>
+<div><label for='ks'>Sacarosa ($/kg)</label><input id='ks' type='number' min='0' step='any' value='0' inputmode='decimal'></div>
+<div><label for='ka'>Agar ($/kg)</label><input id='ka' type='number' min='0' step='any' value='0' inputmode='decimal'></div>
+<div><label for='ko'>Otros por litro ($)</label><input id='ko' type='number' min='0' step='any' value='0' inputmode='decimal'></div>
+</div><div id='kreg'></div></div>
+<div class='card'><h2>Frasco y rendimiento</h2>
+<div class='g'>
+<div><label for='kv'>Medio por frasco (mL)</label><input id='kv' type='number' min='0' step='any' value='25' inputmode='decimal'></div>
+<div><label for='kf'>Frasco y tapa ($)</label><input id='kf' type='number' min='0' step='any' value='0' inputmode='decimal'></div>
+<div><label for='kp'>Plantas por frasco</label><input id='kp' type='number' min='0' step='any' value='5' inputmode='decimal'></div>
+</div></div>
+<div class='card'><h2>Resultado</h2><div id='kout'></div></div>
+</section>
+<section id='q'>
+<div class='card'><h2>Mi protocolo</h2>
+<p class='sm'>Arma tu protocolo etapa por etapa. Se guarda en este dispositivo y puedes copiarlo o imprimirlo.</p>
+<div class='g'>
+<div style='grid-column:1/-1'><label for='qn'>Nombre del protocolo</label><input id='qn' type='text' placeholder='Ej. Multiplicación de nopal'></div>
+<div><label for='qe'>Especie</label><input id='qe' type='text'></div>
+<div><label for='qx'>Explante</label><input id='qx' type='text' placeholder='Ej. areolas de cladodio'></div>
+<div style='grid-column:1/-1'><label for='qf'>Fuentes</label><textarea id='qf' rows='2' placeholder='Autor, año, revista o enlace'></textarea></div>
+</div></div>
+<div id='qs'></div>
+<div class='card'><div class='bt'><button class='btn' id='qa' type='button'>+ Agregar etapa</button></div></div>
+<div class='card' id='cpv'><h2>Vista del protocolo</h2><div id='qv'></div>
+<div class='bt noprint'><button class='btn s' id='qc' type='button'>Copiar texto</button><button class='btn s' id='qp' type='button'>Imprimir / PDF</button><button class='btn s' id='qd' type='button'>Nuevo protocolo</button></div>
+<p class='sm noprint' id='qm'></p><textarea id='qt' rows='6' hidden></textarea></div>
+</section>
+</main>
+<div id='labv' hidden>
+<div class='lv-top'><span id='lvt'></span><span class='lv-hint'>Gira el celular a horizontal</span><div><button id='lvmn' class='lvb' type='button'>☰ Menú</button><button id='lvz' class='lvb' type='button'>🤚 Zurdo</button><button id='lvx' class='lvb' type='button'>✕ Salir</button></div></div>
+<div class='lv-main'><div class='lv-info' id='lvi'></div><div class='lv-btns'><button id='lvn' class='lvn' type='button'></button><button id='lvp' class='lvp' type='button'></button><button id='lvm' class='lvp' type='button'></button></div></div>
+</div>
+<footer>Verifica concentraciones y solventes con la ficha técnica de tus reactivos y con tu asesor.<span class='by'>Created by <strong>Vitrotecn</strong></span></footer>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const n=v=>parseFloat(v)||0;
+const fm=mg=>mg>=1000?(+(mg/1000).toFixed(3))+" g":(+mg.toFixed(mg<1?4:2))+" mg";
+const M={
+MS:[["NH₄NO₃",1650],["KNO₃",1900],["CaCl₂·2H₂O",440],["MgSO₄·7H₂O",370],["KH₂PO₄",170],["H₃BO₃",6.2],["MnSO₄·4H₂O",22.3],["ZnSO₄·7H₂O",8.6],["KI",0.83],["Na₂MoO₄·2H₂O",0.25],["CuSO₄·5H₂O",0.025],["CoCl₂·6H₂O",0.025],["FeSO₄·7H₂O",27.8],["Na₂EDTA·2H₂O",37.3],["Mioinositol",100],["Tiamina·HCl",0.1],["Ácido nicotínico",0.5],["Piridoxina·HCl",0.5],["Glicina",2]],
+WPM:[["NH₄NO₃",400],["Ca(NO₃)₂·4H₂O",556],["K₂SO₄",990],["CaCl₂·2H₂O",96],["MgSO₄·7H₂O",370],["KH₂PO₄",170],["H₃BO₃",6.2],["MnSO₄·H₂O",22.3],["ZnSO₄·7H₂O",8.6],["Na₂MoO₄·2H₂O",0.25],["CuSO₄·5H₂O",0.25],["FeSO₄·7H₂O",27.8],["Na₂EDTA·2H₂O",37.3],["Mioinositol",100],["Tiamina·HCl",1],["Ácido nicotínico",0.5],["Piridoxina·HCl",0.5],["Glicina",2]]};
+const H={
+bap:{n:"BAP / BA (6-bencilaminopurina)",mw:225.25,sol:"unas gotas de NaOH 1 N (o HCl 1 N)",est:"Autoclavable",alm:"4 °C"},
+aia:{n:"AIA (ácido indol-3-acético)",mw:175.18,sol:"unas gotas de etanol o NaOH 1 N",est:"Sensible a luz y calor: esteriliza por filtración (0.22 µm)",alm:"4 °C, en oscuridad"},
+ana:{n:"ANA (ácido naftalenacético)",mw:186.21,sol:"unas gotas de NaOH 1 N o etanol",est:"Autoclavable",alm:"4 °C"},
+aib:{n:"AIB (ácido indol-3-butírico)",mw:203.24,sol:"unas gotas de etanol o NaOH 1 N",est:"Autoclavable; si es crítico, filtra",alm:"4 °C, en oscuridad"},
+d24:{n:"2,4-D (ácido 2,4-diclorofenoxiacético)",mw:221.04,sol:"unas gotas de etanol o NaOH 1 N",est:"Autoclavable",alm:"4 °C"},
+ga3:{n:"Giberelina GA₃ (ácido giberélico)",mw:346.37,sol:"unas gotas de etanol",est:"Termolábil: esteriliza por filtración (0.22 µm)",alm:"4 °C, úsala en pocas semanas"}};
+const opts=sel=>Object.entries(H).map(([k,o])=>`<option value="${k}"${k===sel?" selected":""}>${o.n}</option>`).join("");
+
+// Marcar renglones de la receta como listos
+document.addEventListener("click",e=>{const tr=e.target.closest(".tw tr");if(tr&&tr.querySelector("td"))tr.classList.toggle("ok")});
+
+// Tabs
+$$("nav button").forEach(b=>b.onclick=()=>{$$("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));$$("section").forEach(s=>s.classList.toggle("on",s.id===b.dataset.t))});
+
+// Medios
+function addRow(k="bap",c=1,s=1){const d=document.createElement("div");d.className="row";
+d.innerHTML=`<div><label>Regulador</label><select class="rk">${opts(k)}</select></div><div><label>En medio (mg/L)</label><input class="rc" type="number" min="0" step="any" value="${c}" inputmode="decimal"></div><div><label>Stock (mg/mL)</label><input class="rs" type="number" min="0" step="any" value="${s}" inputmode="decimal"></div><button class="btn s rm" type="button" aria-label="Quitar regulador">Quitar</button>`;
+d.querySelector(".rm").onclick=()=>{d.remove();calc()};$("#rows").appendChild(d);}
+function calc(){const V=n($("#vol").value)/1000,su=n($("#suc").value),ag=n($("#agar").value);
+let h="<table><tr><th>Componente</th><th>Pesar</th></tr>",small=false;
+M[$("#med").value].forEach(([a,b])=>{const mg=b*V;if(mg<1&&mg>0)small=true;h+=`<tr><td>${a}</td><td>${fm(mg)}${mg<1&&mg>0?" †":""}</td></tr>`});
+h+=`<tr><td>Sacarosa</td><td>${fm(su*V*1000)}</td></tr><tr><td>Agar</td><td>${fm(ag*V*1000)}</td></tr>${n($('#car').value)>0?`<tr><td>Carbón activado</td><td>${fm(n($('#car').value)*V*1000)}</td></tr>`:''}${n($('#asc').value)>0?`<tr><td>Ácido ascórbico (filtrar)</td><td>${fm(n($('#asc').value)*V)}</td></tr>`:''}</table>`;
+const rs=$$(".row");
+if(rs.length){h+="<table style='margin-top:14px'><tr><th>Regulador</th><th>En medio</th><th>Tomar del stock</th></tr>";
+rs.forEach(r=>{const o=H[r.querySelector(".rk").value],c=n(r.querySelector(".rc").value),s=n(r.querySelector(".rs").value),ml=s>0?c*V/s:0;
+h+=`<tr><td>${esc(o.n.split(" (")[0])}</td><td>${+c.toFixed(3)} mg/L<br><small>${+(c/o.mw*1000).toFixed(2)} µM</small></td><td>${s>0?(ml<1?Math.round(ml*1000)+" µL":+ml.toFixed(3)+" mL"):"—"}</td></tr>`});h+="</table>"}
+if(small)h+='<div class="note">† Cantidad menor a 1 mg: no se pesa directo. Usa una solución stock de micronutrientes o vitaminas.</div>';
+h+='<div class="note">Ajusta el pH (5.8 es lo habitual) antes de agregar el agar y esteriliza el medio. Los reguladores termolábiles se agregan por filtración, después del autoclave.</div>';
+$("#res").innerHTML=h}
+["med","vol","suc","agar"].forEach(i=>$("#"+i).addEventListener("input",calc));
+$("#rows").addEventListener("input",calc);$("#add").onclick=()=>{addRow("aia",1,1);calc()};
+addRow();calc();
+
+// Stocks de sales
+const FE=["Hierro (Fe-EDTA)",100,["FeSO₄·7H₂O","Na₂EDTA·2H₂O"],"4 °C, en oscuridad","Disuelve FeSO₄ y Na₂EDTA por separado en agua tibia, mézclalos y completa el volumen."],
+VIT=["Vitaminas y mioinositol",100,["Mioinositol","Tiamina·HCl","Ácido nicotínico","Piridoxina·HCl","Glicina"],"-20 °C en alícuotas (o 4 °C por pocas semanas)"];
+const G={
+MS:[["Macronutrientes",10,["NH₄NO₃","KNO₃","KH₂PO₄","MgSO₄·7H₂O"],"4 °C"],["Calcio",10,["CaCl₂·2H₂O"],"4 °C"],["Micronutrientes",100,["H₃BO₃","MnSO₄·4H₂O","ZnSO₄·7H₂O","KI","Na₂MoO₄·2H₂O","CuSO₄·5H₂O","CoCl₂·6H₂O"],"4 °C"],FE,VIT],
+WPM:[["Macronutrientes",10,["NH₄NO₃","K₂SO₄","KH₂PO₄","MgSO₄·7H₂O"],"4 °C"],["Calcio",10,["Ca(NO₃)₂·4H₂O","CaCl₂·2H₂O"],"4 °C"],["Micronutrientes",100,["H₃BO₃","MnSO₄·H₂O","ZnSO₄·7H₂O","Na₂MoO₄·2H₂O","CuSO₄·5H₂O"],"4 °C"],FE,VIT]};
+const SOL={"KNO₃":316,"K₂SO₄":111,"KH₂PO₄":222,"NH₄NO₃":1920,"MgSO₄·7H₂O":710,"H₃BO₃":50};
+const FA=()=>+(n($("#sd").value)/(n($("#st").value)||1)).toFixed(3);
+function sbuild(){const box=$("#sg");box.textContent="";G[$("#sm").value].forEach((g,i)=>{const d=document.createElement("div");d.className="card";d.dataset.i=i;
+d.innerHTML=`<h2>${g[0]}</h2><div class="g"><div><label>Concentración (x)</label><input class="gf" type="number" min="1" step="any" value="${FA()}" inputmode="decimal"></div><div><label>Volumen del stock (mL)</label><input class="gv" type="number" min="0" step="any" value="${n($("#sv").value)}" inputmode="decimal"></div></div><div class="tw gt"></div>`;box.appendChild(d)});scalc()}
+function scalc(){const comp=Object.fromEntries(M[$("#sm").value]),Vs=n($("#sv").value)/1000,Vp=n($("#sp").value);
+$$("#sg .card").forEach(d=>{const g=G[$("#sm").value][d.dataset.i],f=n(d.querySelector(".gf").value)||1,Vs=n(d.querySelector(".gv").value)/1000;let small=false,cry=false,h="<table style='margin-top:12px'><tr><th>Componente</th><th>Pesar</th></tr>";
+g[2].forEach(k=>{const mg=comp[k]*f*Vs,sf=SOL[k]&&comp[k]*f/1000>.5*SOL[k];if(mg<10)small=true;if(sf)cry=true;h+=`<tr><td>${k}</td><td>${fm(mg)}${mg<10?" †":""}${sf?" ⚠":""}</td></tr>`});
+h+="</table>";
+h+=`<p style="margin:12px 0 0">Disuelve y completa a <strong>${+(Vs*1000).toFixed(1)} mL</strong>. Toma <strong>${+(1000/f).toFixed(2)} mL</strong> por litro de medio${Vp>0?` (<strong>${+(Vp/f).toFixed(2)} mL</strong> para tus ${+Vp} mL)`:""}.</p>${g[4]?`<p style="margin:6px 0 0">${g[4]}</p>`:""}<p style="margin:6px 0 0;color:var(--mute);font-size:14px">Guarda a ${g[3]}.</p>`;
+if(cry)h+='<div class="note">⚠ A esta concentración alguna sal puede cristalizar, sobre todo en refrigeración. Baja el factor de este grupo o prepárala en un stock aparte.</div>';if(small)h+='<div class="note">† Menos de 10 mg: es difícil pesarlo con precisión. Sube el volumen del stock o prepara primero una dilución intermedia.</div>';
+d.querySelector(".gt").innerHTML=h})}
+$("#sm").addEventListener("change",sbuild);["sv","sp"].forEach(i=>$("#"+i).addEventListener("input",scalc));
+$("#sg").addEventListener("input",scalc);["st","sd"].forEach(i=>$("#"+i).addEventListener("input",()=>{$$(".gf").forEach(x=>x.value=FA());scalc()}));$("#sv").addEventListener("input",()=>{$$(".gv").forEach(x=>x.value=n($("#sv").value));scalc()});sbuild();
+
+// Hormonas
+$("#hk").innerHTML=opts("bap");
+function hcalc(){const o=H[$("#hk").value],mg=n($("#hp").value),v=n($("#hv").value),c=v>0?mg/v:0;
+$("#hout").innerHTML=`<p style="margin:0;color:var(--mute)">Pesa</p><div class="big">${fm(mg)}</div>
+<ol><li>Pesa el regulador en una balanza analítica.</li><li>Disuélvelo en ${o.sol}.</li><li>Completa a ${+v.toFixed(2)} mL con agua destilada, agitando.</li><li>${esc(o.est)}.</li><li>Guarda a ${esc(o.alm)}, en alícuotas y con fecha de preparación.</li></ol>
+<p style="margin:12px 0 0">Para <strong>${+n($("#hm").value)} mg/L</strong> en <strong>${+n($("#hd").value)} mL</strong> de medio, toma <strong>${(()=>{const t=c>0?n($("#hm").value)*n($("#hd").value)/1000/c:0;return t<1?Math.round(t*1000)+" µL":+t.toFixed(3)+" mL"})()}</strong> de este stock.</p>${mg>0&&mg<5?'<div class="note">Menos de 5 mg: es difícil pesarlo con precisión. Pesa más cantidad y aumenta el volumen.</div>':""}<p style="margin:12px 0 0;color:var(--mute);font-size:14px">Peso molecular: ${o.mw} g/mol. Stock de ${+c.toFixed(3)} mg/mL equivale a ${+(c/o.mw*1000).toFixed(2)} mM.</p>`}
+["hk","hp","hv","hm","hd"].forEach(i=>$("#"+i).addEventListener("input",hcalc));hcalc();
+
+// Bitácora
+let log=[];
+try{log=JSON.parse(localStorage.getItem("ctviv_log")||"[]")}catch(e){log=[]}
+function save(){try{localStorage.setItem("ctviv_log",JSON.stringify(log))}catch(e){}}
+$("#bf").value=new Date().toISOString().slice(0,10);
+function render(){const el=$("#bl");el.textContent="";
+if(!log.length){el.innerHTML='<div class="empty">Aún no tienes registros. Guarda el primero arriba.</div>';return}
+log.forEach((r,i)=>{const p=r.n>0?Math.round(r.c/r.n*100):0,d=document.createElement("div");d.className="li";
+d.innerHTML=`<div><strong>${esc(r.e||"Sin nombre")}</strong> <small>${esc(r.f)}</small><br>${esc(r.t)}<br><small>${r.n} explantes, ${r.c} contaminados (${p} %)</small>${r.o?`<br><small>${esc(r.o)}</small>`:""}</div><button class="btn s" type="button">Borrar</button>`;
+d.querySelector("button").onclick=()=>{log.splice(i,1);save();render()};el.appendChild(d)})}
+$("#bs").onclick=()=>{log.unshift({e:$("#be").value.trim(),f:$("#bf").value,t:$("#bt").value.trim(),n:n($("#bn").value),c:n($("#bc").value),o:$("#bo").value.trim()});save();$("#bo").value="";render()};
+render();
+</script>
+<script src='qrcode.js'></script>
+<script>
+// ===== v4 =====
+const pc=(a,b)=>b>0?Math.round(a/b*100):0;
+const bar=(l,p,c)=>`<div class='br'><span>${l}</span><div><i style='width:${p}%;background:${c}'></i></div><b>${p} %</b></div>`;
+const sn=k=>H[k].n.split(' (')[0],Q=String.fromCharCode(34),NL=String.fromCharCode(10),TB=String.fromCharCode(9);
+// más medios
+Object.assign(M,{
+B5:[['KNO₃',2500],['(NH₄)₂SO₄',134],['MgSO₄·7H₂O',250],['CaCl₂·2H₂O',150],['NaH₂PO₄·H₂O',150],['H₃BO₃',3],['MnSO₄·H₂O',10],['ZnSO₄·7H₂O',2],['Na₂MoO₄·2H₂O',0.25],['CuSO₄·5H₂O',0.025],['CoCl₂·6H₂O',0.025],['KI',0.75],['FeSO₄·7H₂O',27.8],['Na₂EDTA·2H₂O',37.3],['Mioinositol',100],['Ácido nicotínico',1],['Piridoxina·HCl',1],['Tiamina·HCl',10]],
+N6:[['KNO₃',2830],['(NH₄)₂SO₄',463],['CaCl₂·2H₂O',166],['MgSO₄·7H₂O',185],['KH₂PO₄',400],['H₃BO₃',1.6],['MnSO₄·4H₂O',4.4],['ZnSO₄·7H₂O',1.5],['KI',0.8],['FeSO₄·7H₂O',27.8],['Na₂EDTA·2H₂O',37.3],['Glicina',2],['Ácido nicotínico',0.5],['Piridoxina·HCl',0.5],['Tiamina·HCl',1]],
+DKW:[['NH₄NO₃',1416],['Ca(NO₃)₂·4H₂O',1968],['K₂SO₄',1559],['MgSO₄·7H₂O',740],['CaCl₂·2H₂O',149],['KH₂PO₄',265],['H₃BO₃',4.8],['CuSO₄·5H₂O',0.25],['MnSO₄·H₂O',33.5],['Na₂MoO₄·2H₂O',0.39],['Zn(NO₃)₂·6H₂O',17],['FeSO₄·7H₂O',33.8],['Na₂EDTA·2H₂O',45.4],['Mioinositol',100],['Ácido nicotínico',1],['Tiamina·HCl',2],['Glicina',2]],
+KNU:[['Ca(NO₃)₂·4H₂O',1000],['KH₂PO₄',250],['MgSO₄·7H₂O',250],['(NH₄)₂SO₄',500],['FeSO₄·7H₂O',25],['MnSO₄·4H₂O',7.5]]});
+[['B5','B5 (Gamborg)'],['N6','N6 (Chu)'],['DKW','DKW (Driver y Kuniyuki)'],['KNU','Knudson C (orquídeas)']].forEach(([v,t])=>['med','sm'].forEach(i=>$('#'+i).add(new Option(t,v))));
+const grp=l=>{const k=l.map(x=>x[0]),u=new Set(),p=re=>{const r=k.filter(x=>re.test(x)&&!u.has(x));r.forEach(x=>u.add(x));return r},ca=p(/^Ca/),mi=p(/^(H₃BO₃|Mn|Zn|KI|Na₂MoO₄|Cu|Co)/),fe=p(/^(FeSO₄|Na₂EDTA)/),vi=p(/^(Mioinositol|Tiamina|Ácido nicotínico|Piridoxina|Glicina)/),ma=k.filter(x=>!u.has(x));return [['Macronutrientes',10,ma,'4 °C'],['Calcio',10,ca,'4 °C'],['Micronutrientes',100,mi,'4 °C'],[FE[0],FE[1],fe,FE[3],FE[4]],[VIT[0],VIT[1],vi,VIT[3]]].filter(g=>g[2].length)};
+['B5','N6','DKW','KNU'].forEach(m=>G[m]=grp(M[m]));
+// más reguladores
+Object.assign(H,{
+kin:{n:'Kinetina (6-furfurilaminopurina)',mw:215.21,sol:'unas gotas de NaOH 1 N (o HCl 1 N)',est:'Autoclavable',alm:'4 °C'},
+tdz:{n:'TDZ (tidiazurón)',mw:220.25,sol:'unas gotas de DMSO o NaOH 1 N',est:'Autoclavable; si es crítico, esteriliza por filtración',alm:'4 °C'},
+zea:{n:'Zeatina',mw:219.24,sol:'unas gotas de HCl 1 N o etanol',est:'Termolábil: esteriliza por filtración (0.22 µm)',alm:'-20 °C, en alícuotas'},
+aba:{n:'ABA (ácido abscísico)',mw:264.32,sol:'unas gotas de NaOH 1 N o etanol',est:'Sensible a luz y calor: esteriliza por filtración (0.22 µm)',alm:'-20 °C, en oscuridad'},
+pic:{n:'Picloram',mw:241.46,sol:'unas gotas de NaOH 1 N (o KOH 1 N)',est:'Autoclavable',alm:'4 °C'}});
+$('#hk').innerHTML=opts('bap');$$('.rk').forEach(s=>{const v=s.value;s.innerHTML=opts(v)});hcalc();['car','asc'].forEach(i=>$('#'+i).addEventListener('input',calc));calc();
+// pestañas
+$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));$$('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t))});
+// bitácora con respuesta y foto
+let foto='';
+const saveLog=()=>{try{localStorage.setItem('ctviv_log',JSON.stringify(log));return true}catch(e){return false}};
+$('#bt').setAttribute('list','dl');
+$('#bp').onchange=e=>{foto='';const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,640/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);foto=c.toDataURL('image/jpeg',.6)};i.src=r.result};r.readAsDataURL(f)};
+$('#bs').onclick=()=>{const r={e:$('#be').value.trim(),f:$('#bf').value,t:$('#bt').value.trim(),n:n($('#bn').value),c:n($('#bc').value),q:n($('#br').value),o:$('#bo').value.trim(),p:foto};log.unshift(r);$('#bmsg').textContent='';if(!saveLog()){r.p='';saveLog();$('#bmsg').textContent='La foto no cupo; se guardó el registro sin ella.'}foto='';$('#bp').value='';$('#bo').value='';render()};
+render=function(){const el=$('#bl');el.textContent='';if(!log.length){el.innerHTML=`<div class='empty'>Aún no tienes registros. Guarda el primero arriba.</div>`;charts();return}
+log.forEach((r,i)=>{const d=document.createElement('div');d.className='li';d.innerHTML=`<div><strong>${esc(r.e||'Sin nombre')}</strong> <small>${esc(r.f)}</small><br>${esc(r.t)}<br><small>${r.n} explantes · ${r.c} contaminados (${pc(r.c,r.n)} %) · ${r.q||0} con respuesta (${pc(r.q||0,r.n)} %)</small>${r.o?`<br><small>${esc(r.o)}</small>`:''}${r.p?`<br><img src='${r.p}' alt='Foto del registro' style='max-width:120px;border-radius:10px;margin-top:6px'>`:''}</div><button class='btn s' type='button'>Borrar</button>`;d.querySelector('button').onclick=()=>{log.splice(i,1);saveLog();render()};el.appendChild(d)});charts()};
+// gráficas y reporte
+function charts(){const g={};log.forEach(r=>{const k=r.t||'Sin tratamiento',x=g[k]||(g[k]={n:0,c:0,q:0});x.n+=r.n;x.c+=r.c;x.q+=r.q||0});const ks=Object.keys(g);
+$('#gout').innerHTML=ks.length?ks.map(k=>{const x=g[k];return `<div class='gk'><strong>${esc(k)}</strong><small> · ${x.n} explantes</small>${bar('Respuesta',pc(x.q,x.n),'var(--g2)')}${bar('Contaminación',pc(x.c,x.n),'#C0623B')}</div>`}).join(''):`<div class='empty'>Cuando guardes registros en la bitácora, las gráficas aparecen aquí.</div>`;
+$('#rout').innerHTML=log.length?`<table><tr><th>Fecha</th><th>Foto</th><th>Tratamiento</th><th>Expl.</th><th>Cont.</th><th>Resp.</th></tr>${log.slice().reverse().map(r=>`<tr><td>${esc(r.f)}</td><td>${r.p?`<img src='${r.p}' alt='' style='width:46px;border-radius:6px'>`:''}</td><td>${esc(r.t)}</td><td>${r.n}</td><td>${pc(r.c,r.n)} %</td><td>${pc(r.q||0,r.n)} %</td></tr>`).join('')}</table>`:`<div class='empty'>Sin registros todavía.</div>`}
+const cl=s=>String(s||'').split(TB).join(' ').split(NL).join(' ');
+const csv=()=>['Experimento','Fecha','Tratamiento','Explantes','Contaminados','Con respuesta','% contaminación','% respuesta','Observaciones'].join(TB)+NL+log.map(r=>[cl(r.e),r.f,cl(r.t),r.n,r.c,r.q||0,pc(r.c,r.n),pc(r.q||0,r.n),cl(r.o)].join(TB)).join(NL);
+$('#rcsv').onclick=async()=>{const t=csv();try{await navigator.clipboard.writeText(t);$('#rmsg').textContent='Copiado. Pégalo en Excel o Google Sheets.'}catch(e){const a=$('#rta');a.hidden=false;a.value=t;a.select();$('#rmsg').textContent='Selecciona y copia el texto de abajo.'}};
+const pr=ids=>{$$('.card').forEach(c=>c.classList.remove('pr'));ids.forEach(i=>$(i).classList.add('pr'));try{if(window.AndroidApp&&AndroidApp.print){AndroidApp.print();return}}catch(e){}window.print()};
+$('#rprn').onclick=()=>pr(['#cr','#cg']);$('#lblp').onclick=()=>pr(['#cl']);
+// diseño de tratamientos
+const lv=s=>s.split(/[, ]+/).filter(Boolean).map(Number).filter(x=>!isNaN(x)&&x>=0);
+let D=null;try{D=JSON.parse(localStorage.getItem('ctviv_design')||'null')}catch(e){}
+$('#da').innerHTML=opts('bap');$('#db').innerHTML=`<option value=''>(ninguno)</option>`+opts('ana');$('#db').value='ana';
+function showD(){if(!D)return;$('#dout').innerHTML=`<table><tr><th>Trat.</th><th>Reguladores</th><th>Frascos</th></tr>${D.T.map(t=>`<tr><td>${t.id}</td><td>${esc(t.txt)}</td><td>${D.rp}</td></tr>`).join('')}</table><p class='sm'>Orden aleatorio de los frascos en la cámara:</p><div class='chips'>${D.order.map((u,i)=>`<span>${i+1}. ${u}</span>`).join('')}</div>`;$('#dl').innerHTML=D.T.map(t=>`<option value='${t.id} · ${esc(t.txt)}'>`).join('')}
+$('#dgo').onclick=()=>{const A=$('#da').value,B=$('#db').value,la=lv($('#dla').value),lb=B?lv($('#dlb').value):[0],rp=Math.max(1,parseInt($('#drp').value)||1),T=[];if(!la.length||!lb.length){$('#dout').innerHTML=`<div class='note'>Escribe al menos un nivel para cada regulador.</div>`;return}
+la.forEach(a=>lb.forEach(b=>{const p=[];if(a>0)p.push(sn(A)+' '+a+' mg/L');if(B&&b>0)p.push(sn(B)+' '+b+' mg/L');T.push({id:'T'+(T.length+1),txt:p.join(' + ')||'Testigo (sin reguladores)'})}));
+const u=T.flatMap(t=>Array.from({length:rp},(_,i)=>t.id+'-R'+(i+1)));for(let i=u.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[u[i],u[j]]=[u[j],u[i]]}
+D={T,rp,order:u};try{localStorage.setItem('ctviv_design',JSON.stringify(D))}catch(e){}showD()};
+// etiquetas
+const qr=s=>{try{const x=qrcode(0,'M');x.addData(s);x.make();return x.createSvgTag(2,0)}catch(e){return ''}};
+$('#lf').value=new Date().toISOString().slice(0,10);
+$('#lblb').onclick=()=>{if(!D){$('#lbl').innerHTML=`<div class='empty'>Primero genera el diseño de tratamientos.</div>`;return}const m=$('#lm').value,f=$('#lf').value;$('#lbl').innerHTML=D.T.flatMap(t=>Array.from({length:D.rp},(_,i)=>{const u=t.id+'-R'+(i+1);return `<div class='lb'>${qr('BioCultivo '+u+' '+m+' '+f)}<div><b>${u}</b><br><small>${esc(t.txt)}</small><br><small>${esc(m)} · ${f}</small></div></div>`})).join('')};
+// diluciones y conversor
+$('#ck').innerHTML=`<option value=''>Otro (escribe el PM)</option>`+opts('bap');$('#cm').value=H.bap.mw;
+const conv=()=>{const v=n($('#cv').value),u=$('#cu').value,mw=n($('#cm').value),f={'mg/L':1,'ppm':1,'mg/mL':1000,'%':10000},b=u==='µM'?v*mw/1000:v*f[u],g=x=>+x.toPrecision(4);$('#cout').innerHTML=`<table><tr><th>Unidad</th><th>Valor</th></tr><tr><td>mg/L (= ppm)</td><td>${g(b)}</td></tr><tr><td>µM</td><td>${mw>0?g(b/mw*1000):'—'}</td></tr><tr><td>mg/mL</td><td>${g(b/1000)}</td></tr><tr><td>% p/v</td><td>${g(b/10000)}</td></tr></table>`};
+$('#ck').onchange=()=>{const k=$('#ck').value;if(H[k])$('#cm').value=H[k].mw;conv()};['cv','cu','cm'].forEach(i=>$('#'+i).addEventListener('input',conv));conv();
+// temporizador y modo laboratorio
+let tEnd=0,tLeft=0,tI=0,wk=null;
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const wl=async()=>{try{wk=await navigator.wakeLock.request('screen')}catch(e){}};
+const beep=()=>{try{navigator.vibrate&&navigator.vibrate([400,200,400,200,400]);const a=new AudioContext();[0,.45,.9].forEach(t=>{const o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start(a.currentTime+t);o.stop(a.currentTime+t+.25)})}catch(e){}};
+const tick=()=>{const s=(tEnd-Date.now())/1000;if(s<=0){clearInterval(tI);tI=0;tLeft=0;$('#tm').textContent='00:00 ¡Listo!';beep();return}$('#tm').textContent=fmt(s)};
+const tset=()=>{clearInterval(tI);tI=0;tLeft=0;$('#tm').textContent=fmt(n($('#tmin').value)*60)};
+$('#tgo').onclick=()=>{if(tI)return;if(!tLeft)tLeft=n($('#tmin').value)*60;tEnd=Date.now()+tLeft*1000;tI=setInterval(tick,250);tick();wl()};
+$('#tpa').onclick=()=>{if(!tI)return;clearInterval(tI);tI=0;tLeft=(tEnd-Date.now())/1000};
+$('#trs').onclick=tset;$('#tmin').addEventListener('input',tset);$$('[data-m]').forEach(b=>b.onclick=()=>{$('#tmin').value=b.dataset.m;tset()});tset();
+showD();render();
+</script>
+<script>
+// ===== v5: protocolos, costos y modo laboratorio =====
+const P=[
+{sp:'Nopal (Opuntia ficus-indica)',et:[
+['Brotación desde areolas','MS + BAP de 0 a 4 mg/L: entre 82.6 y 100 % de las areolas desarrollan brotes.'],
+['Multiplicación (yemas adventicias)','Los fragmentos de brote se cultivan en el mismo medio de iniciación. Lo mejor fue MS + 3 mg/L BAP: 21 yemas por explante (con 2 a 2.5 mg/L, de 16 a 20). Con 4 mg/L bajó a 5.3.'],
+['Elongación y enraizamiento','MS sin reguladores: brotes de 3.4 cm, 100 % de enraizamiento y 11.8 raíces por brote, de 2.6 cm.'],
+['Aclimatación','81.25 % de supervivencia de las plantas regeneradas.'],
+['Otro estudio (Marruecos)','Multiplicación con 5 mg/L BA y enraizamiento en ½ MS con 0.5 mg/L AIB o AIA, con 95 a 100 % de enraizamiento.']],
+nota:'Estos trabajos son de Marruecos; los cultivares mexicanos pueden responder distinto. Una dosis alta de BAP (4 mg/L) redujo el número de yemas.',
+refs:[['Bouchiha F., Mazri M.A. (2022). Micropropagation of Cactus Pear (Opuntia ficus indica) by Organogenesis. Al Awamia (African and Mediterranean Agricultural Journal) 135:1–15.','https://doi.org/10.34874/IMIST.PRSM/afrimed-i135.33263'],['El Finti A., El Boullani R., Ait Aabd N., Msanda F., Serghini M.A., El Mousadik A. (2013). In Vitro Propagation of Three Moroccan Prickly Pear Cactus Opuntia and Plant Establishment in Soil. Notulae Scientia Biologicae 5(1).','https://notulaebiologicae.ro/index.php/nsb/article/view/8354']]},
+{sp:'Arándano (Vaccinium corymbosum)',et:[
+['Medio base','WPM (Woody Plant Medium), el más usado en arándano, con 30 g/L de sacarosa, de 4 a 5 g/L de agar y pH 5.'],
+['Mantenimiento','WPM + 1 mg/L zeatina + 100 mg/L de quelato de hierro (Sequestrene 138), con fragmentos de brote de 1.5 a 2 cm.'],
+['Proliferación','WPM + 0.5 o 1 mg/L zeatina, o 5 mg/L 2iP. A las 12 semanas, la variedad Hortblue Petite dio 7.9 brotes por explante en medio sólido con 1 mg/L de zeatina, y Duke solo 3.0.'],
+['Condiciones y biorreactor','16 horas de luz, unos 32 µmol m⁻² s⁻¹ y 23 ± 3 °C. En biorreactor de inmersión temporal, Hortblue Petite llegó a cerca de 12.6 brotes por explante.'],
+['Enraizamiento','½ WPM con AIA: 81.8 % en ‘Brigitta Blue’. La concentración exacta debe consultarse en la fuente.']],
+nota:'La respuesta depende mucho de la variedad. La zeatina y la 2iP son las citocininas que mejor funcionan en arándano.',
+refs:[['Clapa D., Nemeș S.-A., Ranga F., Hârța M., Vodnar D.-C., Călinoiu L.-F. (2022). Micropropagation of Vaccinium corymbosum L.: An Alternative Procedure for the Production of Secondary Metabolites. Horticulturae 8(6):480.','https://doi.org/10.3390/horticulturae8060480'],['Georgieva M., Kondakova V. (2008). Micropropagation of high bush blueberry (Vaccinium corymbosum). Memorias de la conferencia Sustainable Fruit Growing: From Plant to Product, Letonia, pp. 134–140.','https://agris.fao.org/search/en/records/64724ad62c1d629bc979e3ec']]},
+{sp:'Orquídea (Phalaenopsis)',et:[
+['Germinación asimbiótica de semillas','MS o ½ MS + 100 mg/L de agua de coco o 1 g/L de peptona, sin reguladores: hasta 94 % de germinación en Phalaenopsis ‘Bahia Blanca’.'],
+['Multiplicación de protocormos (PLB)','MS + 1.0 mg/L cinetina + 0.5 mg/L AIB: el mayor número de plántulas (11.7 por explante) en P. amabilis var. Jawa; con 1.0 mg/L de cinetina + 1.0 mg/L de AIB salieron 10.3.'],
+['Aclimatación','Mezcla de arcilla expandida, carbón, fibra de coco y perlita: 97 % de supervivencia al mes. Otra opción: fibra de coco con musgo sphagnum (70:30).']],
+nota:'En el estudio de germinación, MS y ½ MS con complementos orgánicos superaron a Knudson C y a Vacin y Went. Cada género y cultivar responde distinto.',
+refs:[['Journal of Ornamental Plants 8(3):183–192 (2018). An Effective Nutrient Medium for Asymbiotic Seed Germination and In Vitro Seedling Development of Phalaenopsis ‘Bahia Blanca’.','https://sanad.iau.ir/ar/Journal/DownloadFile/1032955'],['Asa M., Kaviani B. (2020). In vitro propagation of orchid Phalaenopsis amabilis (L.) Blume var. Jawa. Iranian Journal of Plant Physiology 10(2):3113–3123.','https://sanad.iau.ir/en/Journal/DownloadFile/1025374']]},
+{sp:'Agave mezcalero (Agave angustifolia)',et:[
+['Germinación in vitro','Semillas desinfectadas en MS: más del 80 % de germinación, con diferencias según el tratamiento de desinfección.'],
+['Multiplicación de brotes','MS al 100 % + 0.003 mg/L BAP + 0.002 mg/L AIB + 0.1 mg/L pantotenato de calcio: más brotes por planta a los 90 y 120 días.'],
+['Enraizamiento','MS al 75 %: 100 % de enraizamiento, en promedio 6.5 raíces y 45 mm de longitud.'],
+['Aclimatación','100 % de supervivencia en vivero con los tres sustratos probados.']],
+nota:'Es otra especie que el agave azul (A. tequilana). La revisión citada resume que las combinaciones de BA con 2,4-D o con AIA funcionan bien para callo embriogénico y brotación en agaves.',
+refs:[['De la Cruz-Olvera A., Serrano-Muñoz M., Rayas-Amor A.A., García-Martínez R. Micropropagación de Agave angustifolia Haw., con fines de aprovechamiento y conservación. Revista Mexicana de Ciencias Forestales 16(88).','https://cienciasforestales.inifap.gob.mx/index.php/forestales/article/download/1504/3790?inline=1'],['Sánchez-Mendoza E.A., Pérez-Molphe-Balch E., et al. Plant Growth Regulators Use in the In Vitro Culture of Agave Species. Plants 14(21):3402.','https://www.mdpi.com/2223-7747/14/21/3402']]},
+{sp:'Banano (Musa spp.)',et:[
+['Iniciación (ápices)','MS + 1.0 mg/L BAP: 93.4 % de brotación y 4.67 brotes por explante.'],
+['Multiplicación','MS + 1.5 mg/L BAP + 0.5 mg/L AIB: 92.6 % de respuesta y hasta 7.67 brotes.'],
+['Enraizamiento','½ MS + 2.0 mg/L AIB: 93.4 % de enraizamiento y 7.67 raíces por brote.']],
+nota:'Resultados con Musa paradisiaca en Etiopía; cada cultivar responde distinto. El método de ápices con domo apical está descrito en 22 cultivares por Wong (1986).',
+refs:[['Mekonen G., Egigu M.C., Muthsuwamy M. (2021). In vitro Propagation of Banana (Musa paradisiaca L.) Plant Using Shoot Tip Explant. Turkish Journal of Agriculture – Food Science and Technology.','https://doaj.org/article/3ab54f5012274735859f6379b3475112'],['Wong W.C. (1986). In vitro propagation of banana (Musa spp.): initiation, proliferation and development of shoot-tip cultures on defined media. Plant Cell, Tissue and Organ Culture 6:159–166.','https://doi.org/10.1007/BF00180799']]},
+{sp:'Vainilla (Vanilla planifolia)',et:[
+['Inducción de brotes (yemas axilares)','MS + 9.55 µM BA (≈ 2.15 mg/L) + 100 mg/L mioinositol + 150 mg/L ácido cítrico + 100 mg/L ácido ascórbico + 20 g/L sacarosa + 5 g/L agar. Yemas jóvenes (nudos 1 a 4): cerca de 18.5 brotes por explante; yemas maduras: cerca de 11.'],
+['Proliferación','El mismo medio con 4.45 µM ANA (≈ 0.83 mg/L) para inducir brotes múltiples.'],
+['Enraizamiento','½ MS + 0.44 µM ANA (≈ 0.08 mg/L) en plantas de 2 a 3 cm; 100 % de supervivencia al aclimatar.'],
+['Alternativa (Etiopía)','Inicio: MS + 1 mg/L BAP + 0.5 mg/L GA₃ (30 g/L sacarosa, 8 g/L agar). Multiplicación con segmentos nodales: 1 mg/L BAP + 1.5 mg/L cinetina.']],
+nota:'Los antioxidantes (ácido ascórbico y cítrico) ayudan a controlar la oxidación del explante.',
+refs:[['Mijangos-Cortés J.O., Barahona-Pérez L.F., Iglesias-Andreu L.G., et al. In Vitro Clonal Propagation of Vanilla (Vanilla planifolia ‘Andrews’). HortScience 43(2).','https://journals.ashs.org/view/journals/hortsci/43/2/article-p454.xml'],['Abebe Z., Mengesha A., Teressa A., Tefera W. (2009). Efficient in vitro multiplication protocol for Vanilla planifolia using nodal explants in Ethiopia. African Journal of Biotechnology 8(24):6817–6821.','https://core.ac.uk/download/478324565.pdf']]},
+{sp:'Papa (Solanum tuberosum)',et:[
+['Multiplicación (esquejes de un nudo)','MS sin reguladores de crecimiento, con tres esquejes por tubo. Es el método de rutina para multiplicar plántulas libres de virus.'],
+['Condiciones (cv. Desirée)','MS completo, 30 g/L sacarosa, pH 5.7; segmentos de 1 cm subcultivados cada 4 semanas; enraízan en el mismo medio.']],
+nota:'El centro de investigación de papa de la India reporta que el medio MS sin reguladores multiplica igual que con ellos; usaron luz de 50 a 60 µmol m⁻² s⁻¹.',
+refs:[['Buckseth T., Sharma S., Tiwari J.K., Sharma A.K., Sadawarti M.J., Kumar V. Potato micropropagation in a medium devoid of any plant growth regulators. Potato Journal (ICAR-CPRI).','https://epubs.icar.org.in/index.php/PotatoJ/article/download/137144/51541/543600'],['Saker M.M., Moussa T.A.A., Heikal N.Z., Abo ELLil A.H.A., Abdel-Rahman R.M.H. Selection of an efficient in vitro micropropagation and regeneration system for potato (Solanum tuberosum L.) cultivar Desirée. African Journal of Biotechnology.','https://core.ac.uk/download/478331208.pdf']]},
+{sp:'Fresa (Fragaria × ananassa, cv. Oso Grande)',et:[
+['Meristemos y proliferación','MS + 0.5 mg/L BA + 0.1 mg/L AIB: entre 6 y casi 8 veces más brotes en 6 semanas.'],
+['Enraizamiento','½ MS + 1.0 mg/L AIB: 92.3 % de enraizamiento en 5 a 6 semanas.']],
+nota:'Confirma el cultivar: las respuestas cambian entre variedades.',
+refs:[['Rattanpal H.S., Gill M.I.S., Sangwan A.K. Micropropagation of strawberry through meristem culture. Acta Horticulturae 890:149–153.','https://ishs.org/ishs-article/890_19/']]}];
+const nz=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const pro=()=>{const q=nz($('#ps').value);$('#pout').innerHTML=P.filter(x=>nz(x.sp).includes(q)).map(x=>`<div class='card'><h2>${x.sp}</h2>${x.et.map(e=>`<div class='li'><div><strong>${e[0]}</strong><br>${e[1]}</div></div>`).join('')}${x.nota?`<p class='sm'>${x.nota}</p>`:''}<p class='sm'><strong>Fuentes</strong></p>${x.refs.map(r=>`<p class='sm' style='margin:4px 0'>${r[0]} <a href='${r[1]}' target='_blank' rel='noopener'>Ver fuente</a></p>`).join('')}</div>`).join('')||`<div class='empty'>Sin resultados.</div>`};
+$('#ps').addEventListener('input',pro);pro();
+
+// costos
+const PRK='ctviv_costos';let CP={};try{CP=JSON.parse(localStorage.getItem(PRK)||'{}')}catch(e){}
+['kb','kr','ks','ka','ko','kv','kf','kp'].forEach(i=>{if(CP[i]!==undefined)$('#'+i).value=CP[i]});
+const mo=x=>'$'+x.toFixed(2);
+function costs(){const rs=$$('.row').map(r=>({k:r.querySelector('.rk').value,c:n(r.querySelector('.rc').value)})),box=$('#kreg');
+if([...box.querySelectorAll('input')].map(x=>x.dataset.k).join()!==rs.map(r=>r.k).join())box.innerHTML=rs.map(r=>`<div style='margin-top:10px'><label>${esc(sn(r.k))}: precio ($/g)</label><input class='rp' data-k='${r.k}' type='number' min='0' step='any' value='${CP['p_'+r.k]||0}' inputmode='decimal'></div>`).join('');
+const B=n($('#kb').value)/(n($('#kr').value)||1),S=n($('#ks').value)/1000*n($('#suc').value),A=n($('#ka').value)/1000*n($('#agar').value),O=n($('#ko').value);let R=0;rs.forEach(r=>R+=r.c/1000*n(CP['p_'+r.k]));
+const T=B+S+A+R+O,F=T*n($('#kv').value)/1000,fr=n($('#kf').value),C=F+fr,pl=n($('#kp').value);
+$('#kout').innerHTML=`<table><tr><th>Concepto</th><th>Por litro</th></tr><tr><td>Sales y vitaminas</td><td>${mo(B)}</td></tr><tr><td>Sacarosa</td><td>${mo(S)}</td></tr><tr><td>Agar</td><td>${mo(A)}</td></tr><tr><td>Reguladores</td><td>${mo(R)}</td></tr><tr><td>Otros</td><td>${mo(O)}</td></tr><tr><td><strong>Total por litro</strong></td><td>${mo(T)}</td></tr></table><p class='sm'>Por frasco: <strong>${mo(C)}</strong> (medio ${mo(F)} + frasco ${mo(fr)}).<br>Por planta: <strong>${pl>0?mo(C/pl):'—'}</strong></p>`}
+$('#k').addEventListener('input',e=>{const t=e.target;if(t.id)CP[t.id]=t.value;if(t.dataset.k)CP['p_'+t.dataset.k]=t.value;try{localStorage.setItem(PRK,JSON.stringify(CP))}catch(x){}costs()});
+$$('nav button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.t==='k')costs()}));costs();
+
+// modo laboratorio: horizontal, sencillo y para una mano
+let LI=[],lp=0,lmode='menu',lsrc='sal',hi=0,hd=1;
+const nat=on=>{try{window.AndroidApp&&AndroidApp.setLandscape(on)}catch(e){}};
+const ST=()=>n($('#st').value)||1,SD=()=>n($('#sd').value)||100,SV=()=>n($('#sv').value),lf=()=>SD()/ST(),gps=()=>G[$('#med').value]||[];
+const HD={bap:1,kin:1,tdz:.5,zea:1,aia:1,ana:1,aib:1,d24:1,pic:1,ga3:1,aba:1},DS=[.01,.05,.1,.2,.5,1,2,3,5,10];
+const ds=(v,d)=>d>0?(DS.find(x=>x>v+1e-9)??DS[DS.length-1]):([...DS].reverse().find(x=>x<v-1e-9)??DS[0]);
+const hdose0=k=>{const r=$$('.row').map(r=>({k:r.querySelector('.rk').value,c:n(r.querySelector('.rc').value)})).find(r=>r.k===k&&r.c>0);return r?r.c:(HD[k]||1)};
+// lee los grupos tal como están en la pestaña Sales (factor y volumen de cada uno)
+function grpData(){const med=$('#med').value;if($('#sm').value!==med){$('#sm').value=med;sbuild()}
+return gps().map((g,i)=>{const c=$(`#sg .card[data-i='${i}']`);return {g,f:(c&&n(c.querySelector('.gf').value))||lf(),V:(c&&n(c.querySelector('.gv').value))||SV()}})}
+const por100=f=>`Se toma ${+(100/f).toFixed(3)} mL por cada 100 mL de medio`;
+const salSteps=()=>{const m=Object.fromEntries(M[$('#med').value]),D=grpData(),out=[];
+D.forEach(({g,f,V},gi)=>{const cap=`Stock ${gi+1} de ${D.length} · ${g[0]} · ${+f.toFixed(2)}x`;
+g[2].forEach(k=>{const mg=m[k]*f*V/1000,w=[];if(mg<10)w.push('† Menos de 10 mg: difícil de pesar; sube el volumen en Sales');if(SOL[k]&&m[k]*f/1000>.5*SOL[k])w.push('⚠ Puede cristalizar en refrigeración');out.push({c:cap,n:k,a:fm(mg),s:w.join(' · ')||'Pésalo y pásalo al vaso'})});
+out.push({c:cap,n:'Disuelve y afora a',a:V+' mL',s:'con agua destilada, agitando'+(g[4]?'. '+g[4]:'')});
+out.push({c:cap,n:'Guarda y etiqueta',a:g[3],s:por100(f),tx:1})});
+return out};
+const horSteps=(k,c)=>{const o=H[k],V=SV(),cc=c*SD()/1000/ST(),mg=cc*V,cap='Hormona · '+sn(k);return [
+{c:cap,n:'Pesa',a:fm(mg),s:`Stock de ${+cc.toPrecision(3)} mg/mL (${c} mg/L en el medio)`+(mg<5?' · † Menos de 5 mg: pesa más y sube el volumen en Sales':'')},
+{c:cap,n:'Disuelve en',a:o.sol,s:'y mezcla hasta que no queden cristales',tx:1},
+{c:cap,n:'Afora a',a:V+' mL',s:'con agua destilada, agitando'},
+{c:cap,n:'Esterilización',a:o.est,tx:1},
+{c:cap,n:'Guarda y etiqueta',a:o.alm,s:`${por100(lf())} · en alícuotas, con fecha`,tx:1}]};
+const medSteps=()=>{const Vp=n($('#vol').value),cap=`Medio de ${Vp} mL`,out=[];
+grpData().forEach(({g,f})=>out.push({c:cap,n:'Stock: '+g[0],a:+(Vp/f).toFixed(2)+' mL',s:por100(f)}));
+out.push({c:cap,n:'Sacarosa',a:fm(n($('#suc').value)*Vp),s:'en un vaso con agua destilada'});
+if(n($('#car').value)>0)out.push({c:cap,n:'Carbón activado',a:fm(n($('#car').value)*Vp)});
+if(n($('#asc').value)>0)out.push({c:cap,n:'Ácido ascórbico',a:fm(n($('#asc').value)*Vp/1000),s:'Esteriliza por filtración y agrégalo al final'});
+$$('.row').forEach(r=>{const k=r.querySelector('.rk').value,c=n(r.querySelector('.rc').value);if(c>0)out.push({c:cap,n:'Stock de '+sn(k),a:+(Vp*ST()/SD()).toFixed(3)+' mL',s:`${c} mg/L en el medio · ${por100(lf())}`})});
+out.push({c:cap,n:'Completa con agua a',a:Vp+' mL',s:'y ajusta el pH a 5.8'});
+out.push({c:cap,n:'Agar',a:fm(n($('#agar').value)*Vp),s:'Disuélvelo calentando y reparte en los frascos'});
+return out};
+function labShow(){const N=$('#lvn'),Pb=$('#lvp'),Mb=$('#lvm'),HK=Object.keys(H);
+$('#labv').classList.toggle('eq',lmode==='menu');
+const hor=lmode==='hsel'||lmode==='hdose'||(lmode==='st'&&lsrc==='hor');
+$('#lvt').textContent=(hor?'Hormonas':$('#med').selectedOptions[0].text.split(' (')[0])+' · estándar '+ST()+' mL : '+SD()+' mL';
+if(lmode==='menu'){$('#lvi').innerHTML=`<div class='lv-n'>¿Qué vas a preparar?</div><div class='lv-s'>Estándar: se toma ${ST()} mL de cada stock por cada ${SD()} mL de medio. Se cambia en la pestaña Sales.</div>`;N.textContent='🧂 Stocks de sales';Pb.textContent='🌿 Stocks de hormonas';Mb.textContent='🧪 Preparar medio';return}
+if(lmode==='hsel'){const k=HK[hi],o=H[k];$('#lvi').innerHTML=`<div class='lv-c'>Hormona ${hi+1} de ${HK.length}</div><div class='lv-n'>${esc(sn(k))}</div><div class='lv-s'>${esc(o.n)} · PM ${o.mw}</div>`;N.textContent='Preparar esta ✔';Pb.textContent='◀ Anterior';Mb.textContent='Siguiente ▶';return}
+if(lmode==='hdose'){const cc=hd*SD()/1000/ST();$('#lvi').innerHTML=`<div class='lv-c'>${esc(sn(HK[hi]))} · dosis en el medio</div><div class='lv-a'>${hd} mg/L</div><div class='lv-s'>Stock de ${+cc.toPrecision(3)} mg/mL: pesarás ${fm(cc*SV())} para ${SV()} mL</div>`;N.textContent='Continuar ▶';Pb.textContent='− Dosis';Mb.textContent='+ Dosis';return}
+if(lmode==='tim'){$('#lvi').innerHTML=`<div class='lv-a' id='ltm'>${$('#tm').textContent}</div><div class='lv-s'>Autoclave: 121 °C, 15 psi</div>`;N.textContent=tI?'⏸ Pausar':'▶ Iniciar';Pb.textContent='↺ Reiniciar';Mb.textContent='📋 Pasos';return}
+Pb.textContent='◀ Atrás';Mb.textContent='⏱ Temporizador';
+if(lp>=LI.length){$('#lvi').innerHTML=`<div class='lv-n'>¡Listo!</div><div class='lv-s'>${lsrc==='med'?'Esteriliza el medio en el autoclave.':'Guarda y etiqueta tus soluciones.'}</div>`;N.textContent=lsrc==='med'?'⏱ Autoclave':lsrc==='hor'?'🌿 Otra hormona':'☰ Menú';return}
+const it=LI[lp];$('#lvi').innerHTML=`<div class='lv-c'>${esc(it.c)} · ${lp+1}/${LI.length}</div><div class='lv-n'>${esc(it.n)}</div><div class='lv-a${it.tx?' tx':''}'>${esc(it.a)}</div>${it.s?`<div class='lv-s'>${esc(it.s)}</div>`:''}`;N.textContent='Listo ▶'}
+function labGo(s){lsrc=s;lmode='st';LI=({sal:salSteps,med:medSteps})[s]();lp=0;labShow()}
+$('#lvn').onclick=()=>{const HK=Object.keys(H);
+if(lmode==='menu')labGo('sal');
+else if(lmode==='hsel'){hd=hdose0(HK[hi]);lmode='hdose'}
+else if(lmode==='hdose'){lsrc='hor';LI=horSteps(HK[hi],hd);lp=0;lmode='st'}
+else if(lmode==='tim')$(tI?'#tpa':'#tgo').click();
+else if(lp>=LI.length)lmode=lsrc==='med'?'tim':lsrc==='hor'?'hsel':'menu';
+else lp++;
+labShow()};
+$('#lvp').onclick=()=>{const HK=Object.keys(H);
+if(lmode==='menu'){lsrc='hor';lmode='hsel';hi=0}
+else if(lmode==='hsel')hi=(hi+HK.length-1)%HK.length;
+else if(lmode==='hdose')hd=ds(hd,-1);
+else if(lmode==='tim')$('#trs').click();
+else lp=Math.max(0,lp-1);
+labShow()};
+$('#lvm').onclick=()=>{const HK=Object.keys(H);
+if(lmode==='menu')labGo('med');
+else if(lmode==='hsel')hi=(hi+1)%HK.length;
+else if(lmode==='hdose')hd=ds(hd,1);
+else lmode=lmode==='tim'?'st':'tim';
+labShow()};
+$('#lvmn').onclick=()=>{lmode='menu';labShow()};
+$('#lvz').onclick=()=>{$('#labv').classList.toggle('zd');try{localStorage.setItem('ctviv_zd',$('#labv').classList.contains('zd')?'1':'')}catch(e){}};
+try{if(localStorage.getItem('ctviv_zd'))$('#labv').classList.add('zd')}catch(e){}
+new MutationObserver(()=>{const e=$('#ltm');if(e)e.textContent=$('#tm').textContent;if(lmode==='tim'&&!$('#labv').hidden)$('#lvn').textContent=tI?'⏸ Pausar':'▶ Iniciar'}).observe($('#tm'),{childList:true,characterData:true,subtree:true});
+async function labOpen(){lmode='menu';LI=[];lp=0;$('#labv').hidden=false;$('#labb').setAttribute('aria-pressed','true');labShow();wl();nat(true);
+try{await document.documentElement.requestFullscreen()}catch(e){}try{await screen.orientation.lock('landscape')}catch(e){}}
+function labClose(){$('#labv').hidden=true;$('#labb').setAttribute('aria-pressed','false');nat(false);try{screen.orientation.unlock()}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}if(wk){wk.release();wk=null}}
+$('#labb').onclick=()=>$('#labv').hidden?labOpen():labClose();$('#lvx').onclick=labClose;
+</script>
+<script>
+// ===== v9: armar un protocolo =====
+const QE=['Desinfección','Establecimiento','Multiplicación','Elongación','Enraizamiento','Aclimatación','Otra'],QI={'Desinfección':0,'Establecimiento':1,'Multiplicación':2,'Elongación':3,'Enraizamiento':3,'Aclimatación':4,'Otra':0},QV=[100,75,50,25];
+let QS={n:'',e:'',x:'',f:'',s:[]};try{QS=Object.assign(QS,JSON.parse(localStorage.getItem('ctviv_proto')||'{}'))}catch(e){}
+const qsave=()=>{try{localStorage.setItem('ctviv_proto',JSON.stringify(QS))}catch(e){}};
+const qa=x=>esc(x).split(String.fromCharCode(39)).join('&#39;');
+const qm=()=>[...$('#med').options].map(o=>[o.value,o.text.split(' (')[0]]).concat([['otro','Otro (ver notas)']]);
+const mname=m=>(qm().find(x=>x[0]===m)||[0,m])[1];
+const qo=(a,s)=>a.map(([v,t])=>`<option value='${v}'${String(v)===String(s)?' selected':''}>${esc(t)}</option>`).join('');
+const qrg=s=>s.r.filter(r=>r.c>0).map(r=>sn(r.k)+' '+r.c+' mg/L').join(' + ');
+const qline=s=>`${mname(s.m)}${s.v<100?' al '+s.v+' %':''}${qrg(s)?' + '+qrg(s):' (sin reguladores)'}`;
+const qtw=()=>QS.s.reduce((a,s)=>a+n(s.w),0);
+function qview(){$('#qv').innerHTML=`<p><strong>${esc(QS.n||'Protocolo sin nombre')}</strong>${QS.e?`<br>${esc(QS.e)}`:''}${QS.x?` · explante: ${esc(QS.x)}`:''}</p>`+(QS.s.length?QS.s.map((s,i)=>`<div class='li'><div style='display:flex;gap:10px;align-items:center'><svg class='ic' style='width:40px;height:40px;flex:none'><use href='#i${QI[s.t]||0}'/></svg><div><strong>${i+1}. ${esc(s.t)}</strong>${n(s.w)?` · ${n(s.w)} sem`:''}<br>${esc(qline(s))}${s.o||s.z?`<br><small>${esc([s.o,s.z].filter(Boolean).join(' · '))}</small>`:''}</div></div></div>`).join(''):`<div class='empty'>Agrega tu primera etapa.</div>`)+(qtw()?`<p class='sm'>Duración total: <strong>${qtw()} semanas</strong></p>`:'')+(QS.f?`<p class='sm'>Fuentes: ${esc(QS.f)}</p>`:'')}
+function qrender(){$('#qs').innerHTML=QS.s.map((s,i)=>`<div class='card' data-i='${i}'><h2>Etapa ${i+1}</h2>
+<div class='g'><div><label>Etapa</label><select data-f='t'>${qo(QE.map(x=>[x,x]),s.t)}</select></div>
+<div><label>Medio</label><select data-f='m'>${qo(qm(),s.m)}</select></div>
+<div><label>Concentración del medio</label><select data-f='v'>${qo(QV.map(x=>[x,x+' %']),s.v)}</select></div>
+<div><label>Semanas</label><input data-f='w' type='number' min='0' step='any' value='${s.w}' inputmode='decimal'></div>
+<div style='grid-column:1/-1'><label>Condiciones</label><input data-f='o' type='text' value='${qa(s.o)}' placeholder='Ej. 16 h luz, 25 °C'></div>
+<div style='grid-column:1/-1'><label>Notas</label><input data-f='z' type='text' value='${qa(s.z)}'></div></div>
+<p class='sm'>Reguladores (mg/L)</p>${s.r.map((r,j)=>`<div class='qr' data-j='${j}'><select data-f='k'>${qo(Object.keys(H).map(k=>[k,sn(k)]),r.k)}</select><input data-f='c' type='number' min='0' step='any' value='${r.c}' inputmode='decimal' aria-label='mg/L'><button class='btn s' data-a='dr' type='button' aria-label='Quitar regulador'>✕</button></div>`).join('')}
+<div class='bt'><button class='btn s' data-a='ar' type='button'>+ Regulador</button><button class='btn s' data-a='fm' type='button'>Traer de Medios</button><button class='btn s' data-a='up' type='button'>↑</button><button class='btn s' data-a='dn' type='button'>↓</button><button class='btn s' data-a='x' type='button'>Quitar etapa</button></div></div>`).join('');qview()}
+$('#qs').addEventListener('input',e=>{const t=e.target,f=t.dataset.f;if(!f)return;const s=QS.s[+t.closest('.card').dataset.i],rj=t.closest('.qr');
+if(rj){const r=s.r[+rj.dataset.j];r[f]=f==='c'?n(t.value):t.value}else s[f]=(f==='v'||f==='w')?n(t.value):t.value;qsave();qview()});
+$('#qs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.a)return;const i=+b.closest('.card').dataset.i,s=QS.s[i],a=b.dataset.a;
+if(a==='ar')s.r.push({k:'bap',c:1});
+else if(a==='dr')s.r.splice(+b.closest('.qr').dataset.j,1);
+else if(a==='fm'){s.m=$('#med').value;s.v=100;s.r=$$('.row').map(r=>({k:r.querySelector('.rk').value,c:n(r.querySelector('.rc').value)})).filter(r=>r.c>0)}
+else if(a==='up'&&i>0){const x=QS.s[i-1];QS.s[i-1]=s;QS.s[i]=x}
+else if(a==='dn'&&i<QS.s.length-1){const x=QS.s[i+1];QS.s[i+1]=s;QS.s[i]=x}
+else if(a==='x')QS.s.splice(i,1);
+qsave();qrender()});
+$('#qa').onclick=()=>{QS.s.push({t:['Establecimiento','Multiplicación','Enraizamiento','Aclimatación'][QS.s.length]||'Otra',m:$('#med').value,v:100,r:[],o:'',w:4,z:''});qsave();qrender()};
+[['qn','n'],['qe','e'],['qx','x'],['qf','f']].forEach(([id,k])=>{$('#'+id).value=QS[k]||'';$('#'+id).addEventListener('input',()=>{QS[k]=$('#'+id).value;qsave();qview()})});
+const qtxt=()=>[(QS.n||'Protocolo sin nombre').toUpperCase(),QS.e&&'Especie: '+QS.e,QS.x&&'Explante: '+QS.x].filter(Boolean).concat(QS.s.map((s,i)=>`${i+1}. ${s.t}: ${qline(s)}${s.o?' · '+s.o:''}${n(s.w)?' · '+n(s.w)+' semanas':''}${s.z?' · '+s.z:''}`),qtw()?['Duración total: '+qtw()+' semanas']:[],QS.f?['Fuentes: '+QS.f]:[]).join(NL);
+$('#qc').onclick=async()=>{const t=qtxt();try{await navigator.clipboard.writeText(t);$('#qm').textContent='Copiado.'}catch(e){const a=$('#qt');a.hidden=false;a.value=t;a.select();$('#qm').textContent='Selecciona y copia el texto de abajo.'}};
+$('#qp').onclick=()=>pr(['#cpv']);
+let qT=0;$('#qd').onclick=()=>{if(!qT){qT=setTimeout(()=>{qT=0;$('#qd').textContent='Nuevo protocolo'},3000);$('#qd').textContent='¿Seguro? Toca otra vez';return}clearTimeout(qT);qT=0;$('#qd').textContent='Nuevo protocolo';QS={n:'',e:'',x:'',f:'',s:[]};['qn','qe','qx','qf'].forEach(i=>$('#'+i).value='');qsave();qrender()};
+qrender();
+</script></body></html>
